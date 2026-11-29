@@ -4,8 +4,8 @@ Use Python 3.11 and install the repository from its root. The dependency list re
 
 ```sh
 uv venv --python 3.11
-uv pip install -e .
 . .venv/bin/activate
+uv pip install -e .
 publication-parser --help
 ```
 
