@@ -17,6 +17,13 @@ from ..utils.text_utils import (
 
 logger = logging.getLogger(__name__)
 
+def _record_entity_name(name: str, entity_names: Dict[str, str]) -> str:
+    """Keep a stable display name for the case-insensitive vault identity."""
+    key = name.lower()
+    entity_names[key] = min(name, entity_names.get(key, name))
+    return key
+
+
 class EntityExtractor:
     """
     Extract entities from publication content.
@@ -72,6 +79,7 @@ class EntityExtractor:
             Dictionary with extracted entities and their occurrences
         """
         entities = defaultdict(lambda: defaultdict(list))
+        entity_names = {}
         
         # Extract entities from sections
         for section in content.get('sections', []):
@@ -82,9 +90,12 @@ class EntityExtractor:
             section_entities = self._extract_entities_from_text(section_content)
             
             # Add entities with their source section
-            for entity in section_entities:
-                entity_normalized = normalize_entity_name(entity)
-                entities[entity_normalized]['sections'].append({
+            entity_keys = {
+                _record_entity_name(normalize_entity_name(entity), entity_names)
+                for entity in section_entities
+            }
+            for key in sorted(entity_keys):
+                entities[key]['sections'].append({
                     'title': section_title,
                     'content': section_content
                 })
@@ -99,9 +110,12 @@ class EntityExtractor:
             vector_entities = self._extract_entities_from_text(vector_content)
             
             # Add entities with their source vector
-            for entity in vector_entities:
-                entity_normalized = normalize_entity_name(entity)
-                entities[entity_normalized]['vectors'].append({
+            entity_keys = {
+                _record_entity_name(normalize_entity_name(entity), entity_names)
+                for entity in vector_entities
+            }
+            for key in sorted(entity_keys):
+                entities[key]['vectors'].append({
                     'id': vector_id,
                     'type': vector_type,
                     'content': vector_content
@@ -111,7 +125,7 @@ class EntityExtractor:
         return {
             'metadata': content.get('metadata', {}),
             'entities': {
-                entity: dict(occurrences) for entity, occurrences in entities.items()
+                entity_names[key]: dict(occurrences) for key, occurrences in entities.items()
             }
         }
     
@@ -126,11 +140,10 @@ class EntityExtractor:
             Set of extracted entities
         """
         entities = set()
-        text = clean_text(text)
         
         # Use spaCy NER if available
         if self.nlp:
-            doc = self.nlp(text)
+            doc = self.nlp(clean_text(text))
             for ent in doc.ents:
                 if ent.label_ in self.entity_types:
                     entities.add(ent.text)
@@ -157,6 +170,7 @@ class EntityExtractor:
         """
         all_entities = {}
         publication_entities = []
+        entity_names = {}
         
         # Process each publication
         for publication in publications:
@@ -165,14 +179,15 @@ class EntityExtractor:
             
             # Aggregate entities across publications
             for entity, occurrences in pub_entities.get('entities', {}).items():
-                if entity not in all_entities:
-                    all_entities[entity] = {
+                key = _record_entity_name(entity, entity_names)
+                if key not in all_entities:
+                    all_entities[key] = {
                         'publications': [],
                         'total_occurrences': 0
                     }
                 
                 # Add this publication to the entity's occurrences
-                all_entities[entity]['publications'].append({
+                all_entities[key]['publications'].append({
                     'metadata': publication.get('metadata', {}),
                     'occurrences': occurrences
                 })
@@ -180,9 +195,14 @@ class EntityExtractor:
                 # Count total occurrences across sections and vectors
                 section_count = len(occurrences.get('sections', []))
                 vector_count = len(occurrences.get('vectors', []))
-                all_entities[entity]['total_occurrences'] += section_count + vector_count
+                all_entities[key]['total_occurrences'] += section_count + vector_count
         
+        for publication in publication_entities:
+            publication['entities'] = {
+                entity_names[name.lower()]: occurrences
+                for name, occurrences in publication['entities'].items()
+            }
         return {
-            'all_entities': all_entities,
+            'all_entities': {entity_names[key]: value for key, value in all_entities.items()},
             'publication_entities': publication_entities
         } 
