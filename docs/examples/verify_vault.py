@@ -18,19 +18,22 @@ def main():
         assert fragment in note, fragment
     assert (vault / "index.md").is_file()
     entities = list((vault / "Entities").glob("*.md"))
-    assert len(entities) == 13
-    assert (vault / "Entities/seed-library.md").is_file()
+    assert len(entities) == 12
+    expected_entities = {"community-garden", "seed-library"}
+    assert expected_entities <= {entity.stem for entity in entities}
+    assert not (vault / "Entities/overview-seed-library.md").exists()
     assert not list((vault / "Topics").glob("*.md"))
 
     graph = json.loads((vault / "graph_data.json").read_text(encoding="utf-8"))
-    assert len(graph["nodes"]) == 14
-    assert len(graph["edges"]) == 26
-    assert any(
-        edge["source"] == f"publication:{publications[0].stem}"
-        and edge["target"] == "entity:seed-library"
-        and edge["type"] == "contains"
+    assert len(graph["nodes"]) == 13
+    assert len(graph["edges"]) == 24
+    publication_node = f"publication:{publications[0].stem}"
+    contained_entities = {
+        edge["target"]
         for edge in graph["edges"]
-    )
+        if edge["source"] == publication_node and edge["type"] == "contains"
+    }
+    assert {f"entity:{slug}" for slug in expected_entities} <= contained_entities
     if args.receipt:
         args.receipt.parent.mkdir(parents=True, exist_ok=True)
         summary = {
@@ -40,7 +43,7 @@ def main():
             "edges": len(graph["edges"]),
         }
         args.receipt.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print("Verified one publication, two headings, one vector, and a graph of 14 nodes and 26 edges.")
+    print("Verified one publication, two headings, one vector, and a graph of 13 nodes and 24 edges.")
 
 
 if __name__ == "__main__":

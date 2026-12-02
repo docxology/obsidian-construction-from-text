@@ -126,8 +126,10 @@ def extract_entities_from_text(text: str, excluded_entities: Dict[str, List[str]
     Returns:
         Set of extracted entities
     """
-    # Simple entity extraction based on capitalized words
-    words = re.findall(r'\b[A-Z][a-zA-Z]+\b', text)
+    # Join soft wraps within a paragraph while keeping phrases inside it.
+    text = '\n'.join(clean_text(paragraph) for paragraph in re.split(r'\n[^\S\n]*\n', text))
+    capitalized_word = r'[A-Z][a-zA-Z]+'
+    words = re.findall(rf'\b{capitalized_word}\b', text)
     
     # Filter out common words and short words
     excluded_words = set(word.lower() for word in excluded_entities.get('common_words', []))
@@ -141,9 +143,12 @@ def extract_entities_from_text(text: str, excluded_entities: Dict[str, List[str]
             word.lower() not in excluded_phrases):
             entities.add(word)
     
-    # Extract multi-word entities (noun phrases)
-    # This is a simple approach using capitalized phrases
-    phrases = re.findall(r'\b[A-Z][a-zA-Z]+(?: [A-Za-z]+){1,5}\b', text)
+    # Common capitalized words break a phrase. Allow title connectors between names.
+    phrase_word = capitalized_word
+    if excluded_words:
+        common_words = '|'.join(re.escape(word) for word in sorted(excluded_words))
+        phrase_word = rf'(?!(?i:{common_words})\b){phrase_word}'
+    phrases = re.findall(rf'\b{phrase_word}\b(?: (?:of (?:the )?)?{phrase_word}\b){{1,5}}', text)
     
     for phrase in phrases:
         is_valid = True
@@ -171,13 +176,7 @@ def normalize_entity_name(entity: str) -> str:
     translator = str.maketrans('', '', string.punctuation)
     normalized = entity.translate(translator)
     
-    # Convert to title case for consistency
-    normalized = normalized.title()
-    
-    # Remove extra whitespace
-    normalized = ' '.join(normalized.split())
-    
-    return normalized
+    return ' '.join(word if word.isupper() else word.title() for word in normalized.split())
 
 def create_obsidian_link(text: str, link: str) -> str:
     """
