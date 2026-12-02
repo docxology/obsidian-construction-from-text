@@ -68,6 +68,28 @@ class TestEntityExtractor(unittest.TestCase):
         self.assertNotIn('The', entities)
         self.assertNotIn('Figure', entities)
     
+    def test_rule_based_phrase_boundaries(self):
+        """Keep candidate phrases within their words and paragraphs."""
+        text = (
+            "The University of Oxford welcomed MIT Media Lab. "
+            "Data Science, Data Science. FIRST letters stay separate. "
+            "J. Doe listed entries for Board of the Library. "
+            "Heading Label:\n\nGarden\nSociety"
+        )
+        entities = self.extractor._extract_entities_from_text(text)
+        self.assertTrue({
+            'University of Oxford', 'MIT Media Lab', 'Data Science',
+            'FIRST', 'Doe', 'Board of the Library', 'Heading Label', 'Garden Society',
+        } <= entities)
+        self.assertFalse({
+            'The University of Oxford', 'FIRST letters', 'J. Doe',
+            'Data Science Data Science', 'Heading Label Garden Society',
+        } & entities)
+        self.assertNotIn(
+            'Overview Seed Library',
+            self.extractor._extract_entities_from_text('Overview\n\nSeed Library'),
+        )
+
     def test_extract_entities(self):
         """Test extracting entities from a publication."""
         result = self.extractor.extract_entities(self.sample_publication)
@@ -92,6 +114,19 @@ class TestEntityExtractor(unittest.TestCase):
         self.assertIn('sections', entities['Stanford University'])
         self.assertIn('vectors', entities['Quantum Computing'])
     
+    def test_acronym_keeps_one_identity_across_publications(self):
+        """Use one acronym spelling and one occurrence per source section."""
+        publications = [
+            {'sections': [{'title': 'One', 'content': 'Mit. MIT.'}]},
+            {'sections': [{'title': 'Two', 'content': 'Mit.'}]},
+        ]
+        result = self.extractor.extract_entities_from_publications(publications)
+        self.assertEqual(set(result['all_entities']), {'MIT'})
+        self.assertEqual(result['all_entities']['MIT']['total_occurrences'], 2)
+        for publication in result['publication_entities']:
+            self.assertEqual(set(publication['entities']), {'MIT'})
+            self.assertEqual(len(publication['entities']['MIT']['sections']), 1)
+
     def test_extract_entities_from_publications(self):
         """Test extracting entities from multiple publications."""
         # Create a second sample publication

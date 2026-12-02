@@ -6,7 +6,7 @@ Name the physical checkout directory `obsidian-construction-from-text` so the pi
 Set `publication_checkout` to the absolute Publication Parser checkout path. From the Template checkout, use a fresh project slot.
 
 ```sh
-uv sync --locked --no-dev
+uv sync --locked --no-dev --python 3.14
 mkdir -p projects/working
 ln -s "$publication_checkout" projects/working/obsidian-construction-from-text
 uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/obsidian-construction-from-text --skip-manuscript-hydration

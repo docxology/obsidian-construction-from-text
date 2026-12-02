@@ -9,7 +9,7 @@ uv pip install -e .
 publication-parser --help
 ```
 
-Use a fresh destination for the synthetic example. The installed entry point invokes the parser without the NLTK resource downloads performed by the compatibility wrapper at `process_publications.py`. The standard CLI uses capitalization and phrase rules for candidate extraction. `--skip_topics` also bypasses topic fitting for this one-file example.
+Use a fresh destination for the synthetic example. The installed entry point invokes the parser without the NLTK resource downloads performed by the compatibility wrapper at `process_publications.py`. The standard CLI finds capitalized candidate phrases within a paragraph, including names joined by “of” or “of the”. It preserves uppercase abbreviations and groups casing variants under one vault note. `--skip_topics` also bypasses topic fitting for this one-file example.
 
 ```sh
 vault_run="$(mktemp -d)"
@@ -17,7 +17,7 @@ publication-parser --texts_dir docs/examples/garden --obsidian_dir "$vault_run/v
 python docs/examples/verify_vault.py "$vault_run/vault" --receipt output/fixture-summary.json
 ```
 
-Read the publication note in `Publications/` or begin at `index.md` in Obsidian. The check reads the generated Markdown and `graph_data.json`. It requires a publication note, both fixture headings, vector `M1.1`, and a matching link from the publication to the Seed Library candidate.
+Read the publication note in `Publications/` or begin at `index.md` in Obsidian. The check reads the generated Markdown and `graph_data.json`. It requires a publication note, both fixture headings, vector `M1.1`, and matching links from the publication to the Community Garden and Seed Library candidates. The garden run produces 12 candidate entity notes, 13 graph nodes and 24 edges.
 
 | Option | Behavior |
 |---|---|
@@ -30,4 +30,4 @@ The command returns status 1 if it finds no parseable publications or cannot gen
 
 Run the Markdown parser checks with `python -m unittest src.tests.test_markdown_parser -v`. Run the full unit suite with `python -m unittest discover -s src/tests`.
 
-The audited baseline recorded three phrase-extraction failures in the entity extractor checks. The synthetic CLI walkthrough above checks a separate end-to-end behavior. [The backlog](backlog.md) records the outstanding parser and configuration work.
+The entity extractor checks cover candidate phrase boundaries, acronym spelling, and occurrences across publications. [The backlog](backlog.md) records the outstanding parser and configuration work.
