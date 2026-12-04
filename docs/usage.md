@@ -9,6 +9,10 @@ uv pip install -e .
 publication-parser --help
 ```
 
+To check the source distribution, run `uv build --sdist` from the checkout,
+then run `uv build --wheel dist/*.tar.gz` with one source archive in `dist/`.
+The wheel build reads the dependencies from the archive.
+
 Use a fresh destination for the synthetic example. The installed entry point invokes the parser without the NLTK resource downloads performed by the compatibility wrapper at `process_publications.py`. The standard CLI finds capitalized candidate phrases within a paragraph, including names joined by “of” or “of the”. It preserves uppercase abbreviations and groups casing variants under one vault note. `--skip_topics` also bypasses topic fitting for this one-file example.
 
 ```sh
