@@ -1,19 +1,21 @@
 # Setup and offline walkthrough
 
-Use Python 3.11 and install the repository from its root. The dependency list retains the spaCy 3.5.3 pin and limits NumPy to the compatible 1.x ABI.
+Install the repository from its root. The checkout selects CPython 3.15.2. Python 3.14.10 uses the same spaCy 3.8.18, NumPy 2.5.5, and scikit-learn 1.9.1 pins. Python 3.11 keeps spaCy 3.5.3, NumPy 1.x, and scikit-learn 1.5.0.
 
 ```sh
-uv venv --python 3.11
+uv venv
 . .venv/bin/activate
 uv pip install -e .
 publication-parser --help
 ```
 
+To use Python 3.14.10 or 3.11, create a fresh environment with `uv venv --python 3.14.10` or `uv venv --python 3.11` before installing.
+
 To check the source distribution, run `uv build --sdist` from the checkout,
 then run `uv build --wheel dist/*.tar.gz` with one source archive in `dist/`.
 The wheel build reads the dependencies from the archive.
 
-Use a fresh destination for the synthetic example. The installed entry point invokes the parser without the NLTK resource downloads performed by the compatibility wrapper at `process_publications.py`. The standard CLI finds capitalized candidate phrases within a paragraph, including names joined by “of” or “of the”. It preserves uppercase abbreviations and groups casing variants under one vault note. `--skip_topics` also bypasses topic fitting for this one-file example.
+Use a fresh destination for the synthetic example. The standard CLI finds capitalized candidate phrases within a paragraph, including names joined by “of” or “of the”. It preserves uppercase abbreviations and groups casing variants under one vault note. Use `--skip_topics` to run this one-file example offline after installation. The default CLI attempts to obtain missing NLTK resources for topic fitting. The topic model uses a collection of publications.
 
 ```sh
 vault_run="$(mktemp -d)"

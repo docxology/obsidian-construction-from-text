@@ -21,7 +21,7 @@ The installed `publication-parser` command converts structured publication Markd
 
 ## Commands
 
-Run the [Python 3.11 setup and synthetic walkthrough](docs/usage.md). The compatibility wrapper attempts NLTK resource downloads. The installed entry point lets the documented fixture run offline after installation.
+Run the [setup and synthetic walkthrough](docs/usage.md). The compatibility wrapper attempts NLTK resource downloads. The installed entry point lets the documented fixture run offline after installation.
 
 ## Working here
 
@@ -30,7 +30,7 @@ Run the [Python 3.11 setup and synthetic walkthrough](docs/usage.md). The compat
 - Note the tracked-file volume: the generated vault accounts for tens of thousands of files.
   Avoid repo-wide greps and diffs across `obsidian/` unless that is genuinely the question;
   scope to `src/`, `docs/` and `examples/`.
-- Use Python 3.11 with the pinned spaCy release and the compatible NumPy ABI.
+- Use the pinned Python 3.15.2 checkout runtime. Python 3.14.10 and 3.11 are also available for installed checks.
 - The existing unit checks are under `src/tests`. Use the documented fixture to check the shipped CLI and inspect the generated notes and graph.
 
 - Structure drives the note graph. A change to how sections are detected changes the shape of
