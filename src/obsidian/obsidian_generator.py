@@ -232,7 +232,16 @@ class ObsidianGenerator:
             document_topics: List of topics by publication
         """
         logger.info(f"Generating {len(publications)} publication pages")
-        
+
+        # Keep the first record for each basename, including missing basenames.
+        entities_by_basename = {}
+        for entity_info in publication_entities:
+            entities_by_basename.setdefault(entity_info.get('metadata', {}).get('basename'), entity_info)
+
+        topics_by_basename = {}
+        for topic_info in document_topics:
+            topics_by_basename.setdefault(topic_info.get('metadata', {}).get('basename'), topic_info)
+
         for publication in publications:
             metadata = publication.get('metadata', {})
             sections = publication.get('sections', [])
@@ -257,11 +266,7 @@ class ObsidianGenerator:
             content += f"- **Filename:** {metadata.get('filename', 'Unknown')}\n\n"
             
             # Add entities
-            pub_entity_info = None
-            for entity_info in publication_entities:
-                if entity_info.get('metadata', {}).get('basename') == metadata.get('basename'):
-                    pub_entity_info = entity_info
-                    break
+            pub_entity_info = entities_by_basename.get(metadata.get('basename'))
             
             if pub_entity_info and pub_entity_info.get('entities'):
                 content += f"## Entities\n\n"
@@ -276,11 +281,7 @@ class ObsidianGenerator:
                     content += f"- {create_obsidian_link(entity, f'../Entities/{entity_slug}')}\n"
             
             # Add topics
-            doc_topic_info = None
-            for topic_info in document_topics:
-                if topic_info.get('metadata', {}).get('basename') == metadata.get('basename'):
-                    doc_topic_info = topic_info
-                    break
+            doc_topic_info = topics_by_basename.get(metadata.get('basename'))
             
             if doc_topic_info and doc_topic_info.get('topics'):
                 content += f"\n## Topics\n\n"
