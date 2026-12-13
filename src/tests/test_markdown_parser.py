@@ -91,6 +91,53 @@ __Paper Type:__ Research
             result['vectors'][3]['content'],
             'This is a test description of energy input.',
         )
+
+    def test_plain_and_bold_headings_have_same_section_bodies_and_vectors(self):
+        sections = [
+            (2, 'Garden Overview', 'M1', 'Overview', 'The Community Garden shares tools.'),
+            (3, 'Plant Inventory', 'M1.1', 'Inventory', 'Seed Library records the packets.'),
+            (4, 'Seed Details', 'M1.1.1', 'Detail', 'Packets are filed by variety.'),
+        ]
+        source = Path(self.test_file_path)
+        plain = '# Garden Fixture\n\n'
+        bold = plain
+        expected_sections = []
+        expected_vectors = []
+        for level, title, vector_id, vector_type, description in sections:
+            marker = '#' * level
+            body = (
+                f'**Vector ID:** {vector_id}\n**Vector Type:** {vector_type}\n\n'
+                f'Content: {description}'
+            )
+            plain += f'{marker} {title}\n\n{body}\n\n'
+            bold += f'{marker} **{title}**\n\n{body}\n\n'
+            expected_sections.append({'level': level, 'title': title, 'content': body})
+            expected_vectors.append({
+                'vector_id': vector_id,
+                'vector_type': vector_type,
+                'content': description,
+                'section_title': title,
+                'section_level': level,
+                'section_content': body,
+            })
+
+        for markdown in (plain, bold):
+            with self.subTest(markdown=markdown):
+                source.write_text(markdown, encoding='utf-8')
+                result = self.parser.parse_file(self.test_file_path)
+                self.assertEqual(result['sections'], expected_sections)
+                self.assertEqual(result['vectors'], expected_vectors)
+
+    def test_configured_heading_level_ignores_inline_markers(self):
+        parser = MarkdownParser({**PARSER_SETTINGS, 'section_markers': ['####']})
+        source = Path(self.test_file_path)
+        body = 'The Markdown token #### stays part of this sentence.'
+        source.write_text(f'## Ignored\n\n#### Details\n\n{body}', encoding='utf-8')
+
+        self.assertEqual(
+            parser.parse_file(self.test_file_path)['sections'],
+            [{'level': 4, 'title': 'Details', 'content': body}],
+        )
     
     def test_parse_directory(self):
         """Test parsing a directory of markdown files."""
@@ -115,4 +162,4 @@ __Paper Type:__ Research
         self.assertIn('2022', years)
 
 if __name__ == '__main__':
-    unittest.main() 
+    unittest.main()
