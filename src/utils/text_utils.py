@@ -33,42 +33,22 @@ def extract_section_content(text: str, section_markers: List[str]) -> List[Dict[
     Returns:
         List of dictionaries with section information
     """
-    sections = []
-    
-    # Create a pattern to match any of the section markers
+    if not section_markers:
+        return []
+
     marker_pattern = '|'.join([re.escape(marker) for marker in section_markers])
-    pattern = f"({marker_pattern}) ([^\n]+)"
-    
-    # Find all section headings
-    matches = re.finditer(pattern, text)
-    
-    # Track the start positions of each section
-    positions = []
-    for match in matches:
-        level = len(match.group(1).strip())
-        # Headings may be wrapped in markdown emphasis markers (### **1.1 Title**)
-        title = match.group(2).strip().strip('*').strip()
-        positions.append({
-            'start': match.start(),
-            'level': level,
-            'title': title
-        })
-    
-    # Process each section to extract its content
-    for i, pos in enumerate(positions):
-        # The content extends to the next section or the end of the text
-        end = positions[i+1]['start'] if i < len(positions) - 1 else len(text)
-        
-        section_text = text[pos['start']:end]
-        # Remove the heading from the section text
-        section_text = re.sub(f"{re.escape(section_markers[pos['level']-2])} {re.escape(pos['title'])}\n", '', section_text, count=1)
-        
+    pattern = rf'^ {{0,3}}({marker_pattern})[ \t]+([^\r\n]+)'
+    headings = list(re.finditer(pattern, text, re.MULTILINE))
+    sections = []
+    for index, heading in enumerate(headings):
+        # Slice from the original match so title formatting never enters the body.
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
         sections.append({
-            'level': pos['level'],
-            'title': pos['title'],
-            'content': section_text.strip()
+            'level': len(heading.group(1)),
+            'title': heading.group(2).strip().strip('*').strip(),
+            'content': text[heading.end():end].strip(),
         })
-    
+
     return sections
 
 def extract_vector_info(section_content: str, vector_id_pattern: str, vector_type_pattern: str) -> Dict[str, Any]:
@@ -208,4 +188,4 @@ def generate_slug(text: str) -> str:
     # Replace spaces with hyphens
     slug = '-'.join(slug.split())
     
-    return slug 
+    return slug
