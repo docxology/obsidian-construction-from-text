@@ -19,7 +19,9 @@ Use a fresh destination for the synthetic example. The standard CLI finds capita
 
 ```sh
 vault_run="$(mktemp -d)"
-publication-parser --texts_dir docs/examples/garden --obsidian_dir "$vault_run/vault" --skip_topics
+mkdir "$vault_run/input"
+cp docs/examples/garden/garden_inventory_2026.md "$vault_run/input/"
+publication-parser --texts_dir "$vault_run/input" --obsidian_dir "$vault_run/vault" --skip_topics
 python docs/examples/verify_vault.py "$vault_run/vault" --receipt output/fixture-summary.json
 ```
 
