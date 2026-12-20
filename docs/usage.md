@@ -15,6 +15,17 @@ To check the source distribution, run `uv build --sdist` from the checkout,
 then run `uv build --wheel dist/*.tar.gz` with one source archive in `dist/`.
 The wheel build reads the dependencies from the archive.
 
+The [package setup](../setup.py) uses one installation dependency list from
+[requirements.txt](../requirements.txt). Alongside the parser and NLP
+dependencies, a standard installation includes the development and test
+tools `pytest`, `black`, `isort`, and `flake8`.
+
+The package installs `publication-parser` at [`src.cli:main`](../src/cli.py)
+and lists **Publication Parser Team** in its author field. For the software
+citation, [CITATION.cff](../CITATION.cff) names **Daniel Ari Friedman**.
+The [manuscript configuration](manuscript/config.yaml) sets the byline to
+**Publication Parser project**. The repository includes the [MIT license](../LICENSE).
+
 The [standard CLI](api/README.md#publication-parser-interfaces) uses the
 [entity extractor](../src/extractors/entity_extractor.py) to find capitalized
 candidate phrases within a paragraph, including names joined by “of” or
