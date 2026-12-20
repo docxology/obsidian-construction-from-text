@@ -15,11 +15,19 @@ The [default configuration](../src/config.py) recognizes ATX levels 2–4.
 [Section scanning](../src/utils/text_utils.py) allows up to three leading
 spaces followed by the configured marker and a space or tab. The body
 starts after the heading and extends to the next recognized heading or the
-end of the file. The stored title drops surrounding asterisks. The same
-module reads configured vector markers such as `**Vector ID:** M1.1` and
-`**Vector Type:** Overview` within a section. The parser adds the section
-title, level, and body to each extracted vector. These rules match text
-patterns and cover a subset of Markdown.
+end of the file. The stored title drops surrounding asterisks.
+
+The [vector scanner](../src/utils/text_utils.py) looks for the configured
+markers within each section. The default ID pattern captures an uppercase
+ASCII letter followed by digits and optional dot-separated digit groups,
+as in `**Vector ID:** M1.1`. The type pattern captures ASCII letters, as
+in `**Vector Type:** Overview`. The parser stores `vector_types` from
+the configuration. The matching expressions determine which text is captured.
+A vector can carry an ID, a type, or text following `Content:`. For
+`Content:`, the scanner checks the following truncation labels in the order shown and stops at
+the first label it finds. The labels are `CT-GIN Mapping:`, `Implicit/Explicit:`,
+`Score:`, and `Table:`. The parser adds the section title, level, and body
+to each extracted vector. These patterns cover a subset of Markdown.
 
 ## Vault files and graph
 
@@ -34,10 +42,27 @@ existing target files for writing. The generator leaves files with unused
 names in a reused destination, so use a fresh directory to inspect a single
 run.
 
-The generator also writes candidate `Entities/` notes, optional topic
-notes, `index.md`, and `graph_data.json`. It creates the `Topics/` directory
-even with `--skip_topics`. In the fresh [garden fixture](examples/garden/README.md)
-run, that option leaves the directory without topic notes.
+The [default vault settings](../src/config.py) name `Publications/`,
+`Entities/`, `Topics/`, and `index.md`. The generator writes UTF-8
+Markdown using these layouts.
+
+| File | Rendered content |
+| --- | --- |
+| `Publications/<slug>.md` | The display title, then Author, Year, Paper Type, and Filename. It lists entity and topic links when present, followed by section titles and heading levels and a list of vector IDs and types. |
+| `Entities/<slug>.md` | The candidate name and a publication-count overview. Each publication entry can show up to three section occurrences and three vector occurrences. |
+| `Topics/<slug>.md` | The topic name, description, top terms, and publication links with relevance weights. |
+| `index.md` | Publication, entity, and topic counts, links to up to 20 top entities and 20 recent publications, and a topic list. |
+
+Entity and topic note filenames use slugs of their names. The publication
+title falls back from the H1 display title to the parsed filename title,
+then to the filename stem and `Unknown` if those fields are absent. The
+other four publication metadata fields use `Unknown` when absent. The
+generator matches publication records to entity and topic results by the
+original filename stem and keeps the first result for each stem.
+
+The generator creates the `Topics/` directory even with `--skip_topics`.
+In the fresh [garden fixture](examples/garden/README.md) run, that option
+leaves the directory without topic notes.
 
 The graph object contains the `nodes` and `edges` lists and carries no
 schema-version field. Nodes have `id`, `type`, and `name`. The node ID uses
@@ -88,15 +113,31 @@ mappings with `.get()`, so an explicit `None` in either field can raise
 encoder without coercion. A value the encoder cannot serialize can raise
 `TypeError` after other files have already been written.
 
-[Configuration defaults](../src/config.py) define recognized markers, folder
-names, entity exclusions, and topic fitting parameters. The
-[CLI pipeline](../src/main.py) passes `EXTRACTION_SETTINGS` to the entity
-extractor, so the default uses its rule-based path. Direct callers can pass
-the optional `spacy_model` and `nltk_packages` keys declared in
-`NLP_SETTINGS`. The [entity extractor](../src/extractors/entity_extractor.py)
-logs a model-load failure and keeps the rule-based path available. On a
-successful extraction it applies the phrase rules and, if a spaCy model is
-loaded, adds detected entities whose labels appear in `entity_types`.
-Exceptions during model inference can propagate to direct callers. Topic
-fitting uses the `topic_extraction` settings independently. The CLI's
-`--skip_topics` flag bypasses that step.
+## Extraction settings
+
+The [CLI pipeline](../src/main.py) passes
+[`EXTRACTION_SETTINGS`](../src/config.py) to the entity extractor, so the
+standard command uses the [phrase rules](../src/utils/text_utils.py). The
+minimum entity length defaults to two characters. Exclusion comparisons
+ignore case. A `common_words` entry excludes the single-word candidate and
+breaks a multiword phrase. A `stop_phrases` entry excludes an exact
+single-word match and any multiword candidate containing that phrase.
+
+Direct callers can supply the optional `spacy_model` and `nltk_packages`
+keys shown in `NLP_SETTINGS`. The
+[entity extractor](../src/extractors/entity_extractor.py) logs a model-load
+failure and keeps the rule-based path available. On successful extraction,
+it applies the phrase rules and adds detections with labels in
+`entity_types` when a spaCy model is loaded. Exceptions during model
+inference can propagate to direct callers.
+
+The [topic extractor](../src/extractors/topic_extractor.py) reads the
+separate `topic_extraction` mapping. For TF-IDF, `min_df` defaults to
+`0.01` and `max_df` to `0.95`. The NMF model uses `n_components` of
+`10` and a fixed random seed of `1`. The `n_top_words` setting defaults to `20`
+terms per topic. Construction can attempt to download `punkt`,
+`stopwords`, and `wordnet`. If NLTK initialization fails, TF-IDF uses its
+default tokenizer and English stop words. When the extractor finds no
+usable text or catches a fitting failure, it returns empty `topics` and
+`document_topics` lists. The CLI's `--skip_topics` flag bypasses topic
+extractor construction and fitting.
