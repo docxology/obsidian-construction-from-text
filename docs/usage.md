@@ -15,7 +15,24 @@ To check the source distribution, run `uv build --sdist` from the checkout,
 then run `uv build --wheel dist/*.tar.gz` with one source archive in `dist/`.
 The wheel build reads the dependencies from the archive.
 
-Use a fresh destination for the synthetic example. The standard CLI finds capitalized candidate phrases within a paragraph, including names joined by “of” or “of the”. It preserves uppercase abbreviations and groups casing variants under one vault note. Use `--skip_topics` to run this one-file example offline after installation. The default CLI attempts to obtain missing NLTK resources for topic fitting. The topic model uses a collection of publications.
+The [standard CLI](api/README.md#publication-parser-interfaces) uses the
+[entity extractor](../src/extractors/entity_extractor.py) to find capitalized
+candidate phrases within a paragraph, including names joined by “of” or
+“of the”. It preserves uppercase abbreviations and groups casing variants
+under one vault note. Selecting a spaCy model from the CLI remains open
+under [WFZ-002](backlog.md#open). The
+[filename rule](formats.md#input-markdown) assigns one underscore-delimited
+segment to the title. Use a first-line H1 for a multiword display title while
+[WFZ-005](backlog.md#open) remains open.
+
+Use `--skip_topics` to run the [one-file garden example](examples/garden/README.md)
+offline after installation. With topic fitting enabled, the
+[topic extractor](../src/extractors/topic_extractor.py) can attempt to obtain
+missing NLTK resources. The topic model uses a collection of publications.
+
+The commands copy the garden fixture into `$vault_run/input` and direct all
+vault output to `$vault_run/vault`. Both are fresh scratch paths, separate from
+the repository's retained vault.
 
 ```sh
 vault_run="$(mktemp -d)"
@@ -25,7 +42,14 @@ publication-parser --texts_dir "$vault_run/input" --obsidian_dir "$vault_run/vau
 python docs/examples/verify_vault.py "$vault_run/vault" --receipt output/fixture-summary.json
 ```
 
-Read the publication note in `Publications/` or begin at `index.md` in Obsidian. The check reads the generated Markdown and `graph_data.json`. It requires a publication note, both fixture headings, vector `M1.1`, and matching links from the publication to the Community Garden and Seed Library candidates. The garden run produces 12 candidate entity notes, 13 graph nodes and 24 edges.
+Read the publication note in `Publications/` or begin at `index.md` in Obsidian.
+The [fixture verifier](examples/verify_vault.py) checks the publication note,
+both fixture section names, vector `M1.1`, and links from the publication to the
+Community Garden and Seed Library candidates in `graph_data.json`. The
+receipt at `output/fixture-summary.json` records this garden run's one
+publication, 12 candidate entity notes, 13 graph nodes, and 24 edges.
+
+See the [CLI implementation](../src/main.py) for options and return codes.
 
 | Option | Behavior |
 |---|---|
@@ -34,8 +58,14 @@ Read the publication note in `Publications/` or begin at `index.md` in Obsidian.
 | `--skip_topics` | Skips optional topic fitting and still produces entity notes. |
 | `--verbose` | Enables debug logging. |
 
-The command returns status 1 if it finds no parseable publications or cannot generate the vault. Existing output files with matching names can be overwritten, and stale files can remain in a reused destination.
+The command returns status 1 if it finds no parseable publications or reports
+a generation failure. It prepares the destination before parsing, so an
+empty input can leave a newly created empty directory. Existing files with
+matching output names can be overwritten. Stale files can remain in a reused
+destination.
 
 Run the Markdown parser checks with `python -m unittest src.tests.test_markdown_parser -v`. Run the full unit suite with `python -m unittest discover -s src/tests`.
 
-The entity extractor checks cover candidate phrase boundaries, acronym spelling, and occurrences across publications. [The backlog](backlog.md) records the outstanding parser and configuration work.
+The [entity extractor checks](../src/tests/test_entity_extractor.py) cover
+candidate phrase boundaries, acronym spelling, and occurrences across
+publications.
