@@ -119,9 +119,11 @@ The [CLI pipeline](../src/main.py) passes
 [`EXTRACTION_SETTINGS`](../src/config.py) to the entity extractor, so the
 standard command uses the [phrase rules](../src/utils/text_utils.py). The
 minimum entity length defaults to two characters. Exclusion comparisons
-ignore case. A `common_words` entry excludes the single-word candidate and
-breaks a multiword phrase. A `stop_phrases` entry excludes an exact
-single-word match and any multiword candidate containing that phrase.
+ignore case. A `common_words` entry excludes a standalone candidate and
+prevents the word from serving as a capitalized name component of a phrase.
+The phrase pattern still allows the connectors `of` and `of the`. A
+`stop_phrases` entry excludes an exact single-word match and any multiword
+candidate containing that phrase.
 
 Direct callers can supply the optional `spacy_model` and `nltk_packages`
 keys shown in `NLP_SETTINGS`. The
@@ -137,7 +139,10 @@ separate `topic_extraction` mapping. For TF-IDF, `min_df` defaults to
 `10` and a fixed random seed of `1`. The `n_top_words` setting defaults to `20`
 terms per topic. Construction can attempt to download `punkt`,
 `stopwords`, and `wordnet`. If NLTK initialization fails, TF-IDF uses its
-default tokenizer and English stop words. When the extractor finds no
-usable text or catches a fitting failure, it returns empty `topics` and
+default tokenizer and English stop words. If the custom tokenizer raises
+after successful initialization, it logs a warning, splits the input on
+whitespace, lowercases the tokens, and keeps those longer than two
+characters. When the extractor finds no usable text or catches a fitting
+failure, it returns empty `topics` and
 `document_topics` lists. The CLI's `--skip_topics` flag bypasses topic
 extractor construction and fitting.
