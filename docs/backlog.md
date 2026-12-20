@@ -23,8 +23,12 @@
   bold level 2–4 headings produce the same section bodies and vector metadata.
 - [x] **WFZ-004 — Supported runtime and test command.** The
   [walkthrough](usage.md) documents Python 3.11 and the unit test command.
-  All seven tests passed on CPython 3.11.18.
+  A rerun at [revision `d5296a9`](https://github.com/docxology/obsidian-construction-from-text/commit/d5296a9fa088468e808d8918f4b3f15eb06ab4e5)
+  passed its seven tests on CPython 3.11.18. The later
+  [interface and render revision `5463032`](https://github.com/docxology/obsidian-construction-from-text/commit/5463032258d474672dd55cb892cf2352a137f1a5)
+  passed its nine tests on CPython 3.15.2.
 - [x] **Offline phrase extraction.** The [garden example](manuscript/02_example.md)
   verifies the two named candidate links and records the measured output.
-  Two runs with different Python hash seeds produced identical vaults
-  and fixture receipts.
+  At [revision `2090d57`](https://github.com/docxology/obsidian-construction-from-text/commit/2090d5731296b0ccbc538d6e35161260583eb203),
+  runs on the same staged garden input with `PYTHONHASHSEED=11` and
+  `PYTHONHASHSEED=97` produced byte-identical vaults and fixture receipts.
