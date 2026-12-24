@@ -26,10 +26,14 @@ try:
     import nltk
     
     # Try to download required NLTK resources
-    nltk_resources = ['punkt', 'stopwords', 'wordnet']
-    for resource in nltk_resources:
+    nltk_resources = {
+        'punkt_tab': 'tokenizers/punkt_tab',
+        'stopwords': 'corpora/stopwords',
+        'wordnet': 'corpora/wordnet',
+    }
+    for resource, resource_path in nltk_resources.items():
         try:
-            nltk.data.find(f'tokenizers/{resource}')
+            nltk.data.find(resource_path)
             logger.info(f"NLTK resource '{resource}' already downloaded")
         except LookupError:
             logger.info(f"Downloading NLTK resource: {resource}")

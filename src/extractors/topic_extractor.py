@@ -17,6 +17,12 @@ from ..utils.text_utils import clean_text
 
 logger = logging.getLogger(__name__)
 
+NLTK_RESOURCE_PATHS = {
+    'punkt_tab': 'tokenizers/punkt_tab',
+    'stopwords': 'corpora/stopwords',
+    'wordnet': 'corpora/wordnet',
+}
+
 class TopicExtractor:
     """
     Extract topics from publication content.
@@ -50,10 +56,9 @@ class TopicExtractor:
         """Ensure that NLTK resources are properly downloaded."""
         try:
             # Try to download required NLTK resources
-            nltk_resources = ['punkt', 'stopwords', 'wordnet']
-            for resource in nltk_resources:
+            for resource, resource_path in NLTK_RESOURCE_PATHS.items():
                 try:
-                    nltk.data.find(f'tokenizers/{resource}')
+                    nltk.data.find(resource_path)
                 except LookupError:
                     logger.info(f"Downloading NLTK resource: {resource}")
                     nltk.download(resource, quiet=True)
@@ -92,6 +97,13 @@ class TopicExtractor:
         if not docs:
             logger.warning("No documents to extract topics from")
             return {'topics': [], 'document_topics': []}
+
+        if len(docs) < 2:
+            logger.warning(
+                "Topic extraction skipped: need at least 2 documents (found %d)",
+                len(docs),
+            )
+            return {'topics': [], 'document_topics': []}
         
         try:
             # Create document-term matrix
@@ -106,8 +118,12 @@ class TopicExtractor:
             tfidf = tfidf_vectorizer.fit_transform(docs)
             
             # Extract topics using NMF
-            logger.info(f"Extracting {self.n_components} topics")
-            nmf = NMF(n_components=self.n_components, random_state=1).fit(tfidf)
+            n_components = min(self.n_components, tfidf.shape[0], tfidf.shape[1])
+            if n_components < 1:
+                logger.warning("Topic extraction skipped: no features available")
+                return {'topics': [], 'document_topics': []}
+            logger.info(f"Extracting {n_components} topics")
+            nmf = NMF(n_components=n_components, random_state=1).fit(tfidf)
             
             # Get feature names for the vectorizer
             feature_names = tfidf_vectorizer.get_feature_names_out()

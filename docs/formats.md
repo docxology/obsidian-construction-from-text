@@ -95,8 +95,7 @@ The [link helper](../src/utils/text_utils.py) inserts the supplied target
 and label into `[[target|label]]` without escaping them. Candidate names
 and link labels can copy text from their input.
 
-The parser records sections in source order and visits files in directory
-traversal order. The exporter writes UTF-8 JSON with Python's default
+The parser records sections in source order and visits files in sorted path order. The exporter writes UTF-8 JSON with Python's default
 `json.dump` string escaping, including escapes for non-ASCII characters.
 Markdown wikilinks use the literal interpolation described above. The graph
 exporter follows NetworkX iteration order without sorting the node or edge
@@ -135,14 +134,16 @@ inference can propagate to direct callers.
 
 The [topic extractor](../src/extractors/topic_extractor.py) reads the
 separate `topic_extraction` mapping. For TF-IDF, `min_df` defaults to
-`0.01` and `max_df` to `0.95`. The NMF model uses `n_components` of
-`10` and a fixed random seed of `1`. The `n_top_words` setting defaults to `20`
-terms per topic. Construction can attempt to download `punkt`,
-`stopwords`, and `wordnet`. If NLTK initialization fails, TF-IDF uses its
+`0.01` and `max_df` to `0.95`. The NMF model uses up to `n_components`
+topics (default `10`), clamped to the number of documents and features,
+and a fixed random seed of `1`. The `n_top_words` setting defaults to `20`
+terms per topic. Construction checks `tokenizers/punkt_tab`,
+`corpora/stopwords`, and `corpora/wordnet`, and downloads only missing
+resources. If NLTK initialization fails, TF-IDF uses its
 default tokenizer and English stop words. If the custom tokenizer raises
 after successful initialization, it logs a warning, splits the input on
 whitespace, lowercases the tokens, and keeps those longer than two
-characters. When the extractor finds no usable text or catches a fitting
-failure, it returns empty `topics` and
+characters. Fewer than two usable documents, no usable text, or a fitting
+failure logs a warning and returns empty `topics` and
 `document_topics` lists. The CLI's `--skip_topics` flag bypasses topic
 extractor construction and fitting.

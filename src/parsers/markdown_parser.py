@@ -107,12 +107,15 @@ class MarkdownParser:
         results = []
         filenames = []
         
-        # Get all markdown files in the directory
-        for root, _, files in os.walk(directory):
-            for file in files:
+        # Get all markdown files in the directory in deterministic order
+        for root, dirs, files in os.walk(directory):
+            dirs.sort()
+            for file in sorted(files):
                 if file.endswith('.md'):
                     filenames.append(os.path.join(root, file))
-        
+
+        filenames.sort()
+
         # Parse each file
         for filename in filenames:
             parsed = self.parse_file(filename)
