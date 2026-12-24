@@ -161,5 +161,36 @@ __Paper Type:__ Research
         self.assertIn('2023', years)
         self.assertIn('2022', years)
 
+    def test_parse_directory_is_sorted_and_reproducible(self):
+        """Files are parsed in sorted order and output is independent of filesystem order."""
+        from src.obsidian.obsidian_generator import ObsidianGenerator
+        from src.config import OBSIDIAN_SETTINGS
+
+        names = ["c_z_2020.md", "b_y_2021.md", "a_x_2022.md"]
+        outputs = []
+        for order in (names, list(reversed(names))):
+            with tempfile.TemporaryDirectory() as input_dir, tempfile.TemporaryDirectory() as vault_dir:
+                for name in order:
+                    Path(input_dir, name).write_text(
+                        f"# {name}\n\n## Section\n\nText for {name}.\n",
+                        encoding="utf-8",
+                    )
+                results = self.parser.parse_directory(input_dir)
+                self.assertEqual(
+                    [r["metadata"]["basename"] for r in results],
+                    ["a_x_2022", "b_y_2021", "c_z_2020"],
+                )
+                generator = ObsidianGenerator({**OBSIDIAN_SETTINGS, "obsidian_dir": vault_dir})
+                self.assertTrue(generator.generate_knowledge_base({
+                    "parsed_publications": results,
+                    "entity_extraction": {"all_entities": {}, "publication_entities": []},
+                    "topic_extraction": {"topics": [], "document_topics": []},
+                }))
+                outputs.append((
+                    Path(vault_dir, "graph_data.json").read_bytes(),
+                    Path(vault_dir, "index.md").read_bytes(),
+                ))
+        self.assertEqual(outputs[0], outputs[1])
+
 if __name__ == '__main__':
     unittest.main()

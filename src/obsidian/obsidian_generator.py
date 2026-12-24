@@ -157,8 +157,9 @@ class ObsidianGenerator:
                     # Indicate if more occurrences were omitted
                     section_count = len(occurrences.get('sections', []))
                     vector_count = len(occurrences.get('vectors', []))
-                    if section_count > 3 or vector_count > 3:
-                        content += f"  - *...and {section_count + vector_count - 6 if section_count + vector_count > 6 else 0} more occurrences*\n"
+                    omitted = max(0, section_count - 3) + max(0, vector_count - 3)
+                    if omitted > 0:
+                        content += f"  - *...and {omitted} more occurrences*\n"
             
             # Save the file
             save_markdown_file(content, filename)

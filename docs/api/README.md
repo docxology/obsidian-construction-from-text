@@ -36,10 +36,11 @@ false. Argument parsing errors use argparse's exit behavior.
   publications and returns `all_entities` and `publication_entities`.
 - [`src.extractors.TopicExtractor(config)`](../../src/extractors/topic_extractor.py)
   accepts the topic settings nested under `topic_extraction` in the extraction
-  dict. Constructing it can attempt to download NLTK resources.
+  dict. Constructing it checks the installed NLTK resource paths and downloads
+  any missing package.
   `extract_topics(publications)` takes a list of parsed publications and
-  returns `topics` and `document_topics`. Empty input text or a caught
-  extraction failure yields empty lists.
+  returns `topics` and `document_topics`. Fewer than two usable documents,
+  empty input text, or a caught extraction failure yields empty lists.
 
 ## Vault writer
 
