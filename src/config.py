@@ -64,5 +64,5 @@ EXTRACTION_SETTINGS = {
 # NLP settings
 NLP_SETTINGS = {
     "spacy_model": "en_core_web_md",
-    "nltk_packages": ["punkt", "stopwords", "wordnet"],
+    "nltk_packages": ["punkt_tab", "stopwords", "wordnet"],
 } 

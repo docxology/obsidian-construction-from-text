@@ -15,10 +15,12 @@ To check the source distribution, run `uv build --sdist` from the checkout,
 then run `uv build --wheel dist/*.tar.gz` with one source archive in `dist/`.
 The wheel build reads the dependencies from the archive.
 
-The [package setup](../setup.py) uses one installation dependency list from
-[requirements.txt](../requirements.txt). Alongside the parser and NLP
-dependencies, a standard installation includes the development and test
-tools `pytest`, `black`, `isort`, and `flake8`.
+The [package setup](../setup.py) keeps the parser and NLP runtime
+dependencies from [requirements.txt](../requirements.txt) separate from the
+development and test toolchain `pytest`, `black`, `isort`, and `flake8`.
+Install the development extras with `uv pip install -e ".[dev]"` or
+`python -m pip install -r requirements-dev.txt`, then run the test commands
+below.
 
 The package installs `publication-parser` at [`src.cli:main`](../src/cli.py)
 and lists **Publication Parser Team** in its author field. For the software
@@ -70,10 +72,11 @@ See the [CLI implementation](../src/main.py) for options and return codes.
 | `--verbose` | Enables debug logging. |
 
 The command returns status 1 if it finds no parseable publications or reports
-a generation failure. It prepares the destination before parsing, so an
-empty input can leave a newly created empty directory. Existing files with
-matching output names can be overwritten. Stale files can remain in a reused
-destination.
+a generation failure. It also returns status 1 before writing when two inputs
+resolve to the same publication slug, and names the colliding paths. It
+prepares the destination before parsing, so an empty input can leave a newly
+created empty directory. Existing files with matching output names can be
+overwritten. Stale files can remain in a reused destination.
 
 Run the Markdown parser checks with `python -m unittest src.tests.test_markdown_parser -v`. Run the full unit suite with `python -m unittest discover -s src/tests`.
 

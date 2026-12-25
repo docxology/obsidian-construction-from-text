@@ -17,6 +17,12 @@ from ..utils.text_utils import (
 
 logger = logging.getLogger(__name__)
 
+NLTK_RESOURCE_PATHS = {
+    'punkt_tab': 'tokenizers/punkt_tab',
+    'stopwords': 'corpora/stopwords',
+    'wordnet': 'corpora/wordnet',
+}
+
 def _record_entity_name(name: str, entity_names: Dict[str, str]) -> str:
     """Keep a stable display name for the case-insensitive vault identity."""
     key = name.lower()
@@ -56,16 +62,23 @@ class EntityExtractor:
             if 'spacy_model' in config:
                 logger.info(f"Loading spaCy model: {config['spacy_model']}")
                 self.nlp = spacy.load(config['spacy_model'])
-            
-            # Initialize NLTK components
-            if 'nltk_packages' in config:
-                for package in config['nltk_packages']:
-                    logger.info(f"Downloading NLTK package: {package}")
-                    nltk.download(package, quiet=True)
-                self.nltk_initialized = True
-                
         except Exception as e:
             logger.warning(f"Failed to initialize NLP components: {e}")
+            logger.warning("Falling back to rule-based entity extraction")
+
+        try:
+            # Initialize NLTK components, reusing resources already on disk
+            if 'nltk_packages' in config:
+                for package in config['nltk_packages']:
+                    resource_path = NLTK_RESOURCE_PATHS.get(package, package)
+                    try:
+                        nltk.data.find(resource_path)
+                    except LookupError:
+                        logger.info(f"Downloading NLTK package: {package}")
+                        nltk.download(package, quiet=True)
+                self.nltk_initialized = True
+        except Exception as e:
+            logger.warning(f"Failed to initialize NLTK components: {e}")
             logger.warning("Falling back to rule-based entity extraction")
     
     def extract_entities(self, content: Dict[str, Any]) -> Dict[str, Any]:
