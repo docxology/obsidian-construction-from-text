@@ -55,11 +55,6 @@ class ObsidianGenerator:
         """
         logger.info(f"Generating Obsidian knowledge base in {self.obsidian_dir}")
         
-        # Set up directory structure
-        if not self._setup_directory_structure():
-            logger.error("Failed to set up directory structure")
-            return False
-        
         # Extract data from results
         all_entities = extraction_results.get('entity_extraction', {}).get('all_entities', {})
         publication_entities = extraction_results.get('entity_extraction', {}).get('publication_entities', [])
@@ -67,6 +62,15 @@ class ObsidianGenerator:
         topics = extraction_results.get('topic_extraction', {}).get('topics', [])
         document_topics = extraction_results.get('topic_extraction', {}).get('document_topics', [])
         
+        # Refuse to overwrite notes when two inputs produce the same output slug
+        publications = extraction_results.get('parsed_publications', [])
+        if not self._validate_publication_slugs(publications):
+            return False
+
+        # Set up directory structure
+        if not self._setup_directory_structure():
+            logger.error("Failed to set up directory structure")
+            return False
         # Generate entity pages
         self._generate_entity_pages(all_entities)
         
@@ -74,7 +78,6 @@ class ObsidianGenerator:
         self._generate_topic_pages(topics, document_topics)
         
         # Generate publication pages
-        publications = extraction_results.get('parsed_publications', [])
         self._generate_publication_pages(publications, publication_entities, document_topics)
         
         # Generate index page
@@ -85,6 +88,40 @@ class ObsidianGenerator:
         
         return True
     
+    def _validate_publication_slugs(self, publications: List[Dict[str, Any]]) -> bool:
+        """
+        Ensure each publication resolves to a distinct output note.
+
+        Args:
+            publications: List of parsed publications
+
+        Returns:
+            True when every publication slug is unique, False otherwise
+        """
+        sources_by_slug = defaultdict(list)
+        for publication in publications:
+            metadata = publication.get('metadata', {})
+            slug = generate_slug(metadata.get('basename', 'unknown'))
+            source = metadata.get('filepath') or metadata.get('basename') or 'unknown'
+            sources_by_slug[slug].append(source)
+
+        collisions = {
+            slug: sorted(set(sources))
+            for slug, sources in sources_by_slug.items()
+            if len(sources) > 1
+        }
+        if not collisions:
+            return True
+
+        for slug, sources in sorted(collisions.items()):
+            logger.error(
+                "Duplicate publication slug '%s' produced by %s; "
+                "rename or relocate the inputs so each publication maps to a unique note.",
+                slug,
+                ", ".join(sources),
+            )
+        return False
+
     def _setup_directory_structure(self) -> bool:
         """
         Set up the Obsidian directory structure.

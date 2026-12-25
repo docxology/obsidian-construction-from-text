@@ -9,8 +9,17 @@ with open("README.md", encoding="utf-8") as f:
     long_description = f.read()
 
 # Read the requirements from requirements.txt
-with open("requirements.txt", encoding="utf-8") as f:
-    requirements = f.read().splitlines()
+def read_requirements(filename):
+    requirements = []
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and not line.startswith("-r"):
+                requirements.append(line)
+    return requirements
+
+requirements = read_requirements("requirements.txt")
+dev_requirements = read_requirements("requirements-dev.txt")
 
 # Get version from src/__init__.py
 with open(os.path.join("src", "__init__.py"), encoding="utf-8") as f:
@@ -29,6 +38,7 @@ setup(
     url="https://github.com/docxology/obsidian-construction-from-text",
     packages=find_packages(),
     install_requires=requirements,
+    extras_require={"dev": dev_requirements},
     classifiers=[
         "Development Status :: 3 - Alpha",
         "Intended Audience :: Science/Research",

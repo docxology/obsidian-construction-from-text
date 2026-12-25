@@ -146,6 +146,88 @@ class TestObsidianGenerator(unittest.TestCase):
             edges,
         )
 
+    def _publication(self, filepath):
+        return {
+            "metadata": {
+                "basename": Path(filepath).stem,
+                "filepath": filepath,
+                "title_text": f"Title for {filepath}",
+                "author": "Author",
+                "year": "2024",
+            },
+            "sections": [],
+            "vectors": [],
+        }
+
+    def test_colliding_publication_slugs_fail_with_named_inputs(self):
+        """Inputs that map to one output slug fail instead of overwriting notes."""
+        extraction = {
+            "parsed_publications": [
+                self._publication("in/a/shared_2024.md"),
+                self._publication("in/b/shared_2024.md"),
+            ],
+            "entity_extraction": {"all_entities": {}, "publication_entities": []},
+            "topic_extraction": {"topics": [], "document_topics": []},
+        }
+
+        with self.assertLogs("src.obsidian.obsidian_generator", level="ERROR") as logs:
+            generated = self.generator.generate_knowledge_base(extraction)
+
+        self.assertFalse(generated)
+        output = "\n".join(logs.output)
+        self.assertIn("in/a/shared_2024.md", output)
+        self.assertIn("in/b/shared_2024.md", output)
+        self.assertFalse(Path(self.obsidian_dir, "Publications").exists())
+        self.assertFalse(Path(self.obsidian_dir, "index.md").exists())
+
+    def test_distinct_stems_that_slug_alike_are_rejected(self):
+        """Underscore removal is included when checking slug uniqueness."""
+        extraction = {
+            "parsed_publications": [
+                self._publication("in/a_b_2024.md"),
+                self._publication("in/ab_2024.md"),
+            ],
+            "entity_extraction": {"all_entities": {}, "publication_entities": []},
+            "topic_extraction": {"topics": [], "document_topics": []},
+        }
+
+        with self.assertLogs("src.obsidian.obsidian_generator", level="ERROR") as logs:
+            generated = self.generator.generate_knowledge_base(extraction)
+
+        self.assertFalse(generated)
+        self.assertIn("in/a_b_2024.md", "\n".join(logs.output))
+        self.assertIn("in/ab_2024.md", "\n".join(logs.output))
+
+    def test_parse_directory_with_nested_duplicate_stems_is_rejected(self):
+        """Nested markdown inputs with the same filename stem cannot merge."""
+        from src.config import PARSER_SETTINGS
+        from src.parsers.markdown_parser import MarkdownParser
+
+        input_dir = Path(self.temp_dir.name, "input")
+        Path(input_dir, "a").mkdir(parents=True)
+        Path(input_dir, "b").mkdir(parents=True)
+        Path(input_dir, "a", "shared_2024.md").write_text(
+            "# First Paper\n\n## Section\n\nText.\n", encoding="utf-8"
+        )
+        Path(input_dir, "b", "shared_2024.md").write_text(
+            "# Second Paper\n\n## Section\n\nText.\n", encoding="utf-8"
+        )
+
+        publications = MarkdownParser(PARSER_SETTINGS).parse_directory(str(input_dir))
+        extraction = {
+            "parsed_publications": publications,
+            "entity_extraction": {"all_entities": {}, "publication_entities": []},
+            "topic_extraction": {"topics": [], "document_topics": []},
+        }
+
+        with self.assertLogs("src.obsidian.obsidian_generator", level="ERROR") as logs:
+            generated = self.generator.generate_knowledge_base(extraction)
+
+        self.assertFalse(generated)
+        output = "\n".join(logs.output)
+        self.assertIn("a/shared_2024.md", output)
+        self.assertIn("b/shared_2024.md", output)
+
 
 if __name__ == "__main__":
     unittest.main()

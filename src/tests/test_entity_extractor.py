@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from src.extractors.entity_extractor import EntityExtractor
-from src.config import EXTRACTION_SETTINGS
+from src.config import EXTRACTION_SETTINGS, NLP_SETTINGS
 
 class TestEntityExtractor(unittest.TestCase):
     """Test cases for the EntityExtractor class."""
@@ -175,6 +175,37 @@ class TestEntityExtractor(unittest.TestCase):
         self.assertIn('Robotics', pub2_entities)
         self.assertNotIn('Robotics', pub1_entities)
         self.assertNotIn('Machine Learning', pub2_entities)
+
+    def test_nltk_resources_use_installed_locations_without_downloads(self):
+        """Installed NLTK resources are detected before any download."""
+        with patch("src.extractors.entity_extractor.spacy.load"), \
+             patch("src.extractors.entity_extractor.nltk.data.find") as find, \
+             patch("src.extractors.entity_extractor.nltk.download") as download:
+            extractor = EntityExtractor(NLP_SETTINGS)
+
+        self.assertTrue(extractor.nltk_initialized)
+        self.assertEqual(
+            [call.args[0] for call in find.call_args_list],
+            ["tokenizers/punkt_tab", "corpora/stopwords", "corpora/wordnet"],
+        )
+        download.assert_not_called()
+        self.assertNotIn("punkt", NLP_SETTINGS["nltk_packages"])
+
+    def test_missing_spacy_model_still_initializes_nltk(self):
+        """An unavailable spaCy model does not skip NLTK initialization."""
+        with patch("src.extractors.entity_extractor.spacy.load",
+                   side_effect=OSError("model not installed")), \
+             patch("src.extractors.entity_extractor.nltk.data.find",
+                   side_effect=LookupError), \
+             patch("src.extractors.entity_extractor.nltk.download") as download:
+            extractor = EntityExtractor(NLP_SETTINGS)
+
+        self.assertIsNone(extractor.nlp)
+        self.assertTrue(extractor.nltk_initialized)
+        self.assertEqual(
+            [call.args[0] for call in download.call_args_list],
+            ["punkt_tab", "stopwords", "wordnet"],
+        )
 
 if __name__ == '__main__':
     unittest.main() 

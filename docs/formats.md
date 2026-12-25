@@ -35,9 +35,11 @@ The [generator](../src/obsidian/obsidian_generator.py) names each
 `Publications/` note and publication graph node using a
 [slug of the input filename stem](../src/utils/text_utils.py). The slug
 removes ASCII punctuation, lowercases the stem, and joins
-whitespace-separated parts with hyphens. When multiple parsed inputs share a
-slug, their writes address the same note and graph node. The index counts
-parsed inputs. The [Markdown file writer](../src/utils/file_utils.py) opens
+whitespace-separated parts with hyphens. When multiple parsed inputs produce
+the same slug, the generator reports the colliding input paths and fails
+before writing notes or graph data, so one publication cannot silently
+overwrite another. The index counts parsed inputs. The
+[Markdown file writer](../src/utils/file_utils.py) opens
 existing target files for writing. The generator leaves files with unused
 names in a reused destination, so use a fresh directory to inspect a single
 run.
