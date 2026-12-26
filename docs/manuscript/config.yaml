@@ -1,30 +1,20 @@
 paper:
-  title: "Constructing a local publication vault from Markdown"
-  subtitle: "An offline synthetic walkthrough of the Publication Parser"
-
+  title: Publication Parser for Obsidian
+  version: 0.1.0
 authors:
-  - name: "Publication Parser project"
-
-publication:
-  github_repository: docxology/obsidian-construction-from-text
-  repository_url: https://github.com/docxology/obsidian-construction-from-text
-  transmission_bookends:
-    enabled: false
-
+- name: Daniel Ari Friedman
+  orcid: 0000-0001-6232-9096
+  affiliation: Active Inference Institute
 keywords:
-  - Markdown
-  - Obsidian
-  - publication parsing
-  - local graph
-
-metadata:
-  language: en-US
-  license: MIT
-
-render:
-  formats:
-    pdf: true
-    html: true
-    slides: false
-    docx: false
-    epub: false
+- docxology
+- obsidian-construction-from-text
+publication:
+  journal: Public project manuscript
+  visibility: public
+files:
+- 00_abstract.md
+- 01_introduction.md
+- 02_methods.md
+- 03_results.md
+- 04_discussion.md
+- 99_references.md
