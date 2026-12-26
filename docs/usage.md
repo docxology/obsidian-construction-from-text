@@ -3,24 +3,21 @@
 Install the repository from its root. The checkout selects CPython 3.15.2. Python 3.14.10 uses the same spaCy 3.8.18, NumPy 2.5.5, and scikit-learn 1.9.1 pins. Python 3.11 keeps spaCy 3.5.3, NumPy 1.x, and scikit-learn 1.5.0.
 
 ```sh
-uv venv
-. .venv/bin/activate
-uv pip install -e .
-publication-parser --help
+uv sync --locked --extra dev
+uv run --no-sync publication-parser --help
 ```
 
-To use Python 3.14.10 or 3.11, create a fresh environment with `uv venv --python 3.14.10` or `uv venv --python 3.11` before installing.
+The pinned environment is declared in [`pyproject.toml`](../pyproject.toml) and
+[`uv.lock`](../uv.lock). The distribution name is
+`obsidian-construction-from-text`, the import package is `src` (for example
+`src.cli:main`), and the installed console command remains
+`publication-parser`.
 
-To check the source distribution, run `uv build --sdist` from the checkout,
-then run `uv build --wheel dist/*.tar.gz` with one source archive in `dist/`.
-The wheel build reads the dependencies from the archive.
-
-The [package setup](../setup.py) keeps the parser and NLP runtime
-dependencies from [requirements.txt](../requirements.txt) separate from the
-development and test toolchain `pytest`, `black`, `isort`, and `flake8`.
-Install the development extras with `uv pip install -e ".[dev]"` or
-`python -m pip install -r requirements-dev.txt`, then run the test commands
-below.
+The runtime and NLP dependencies (with Python 3.11 vs 3.14+ marker pins) live
+in `[project].dependencies`; the development toolchain (`pytest`, `black`,
+`isort`, `flake8`) lives in the `dev` optional dependency extra. Install it with
+`uv sync --locked --extra dev`. Build source/wheel artifacts with
+`uv build --sdist` and `uv build --wheel dist/*.tar.gz`.
 
 The package installs `publication-parser` at [`src.cli:main`](../src/cli.py)
 and lists **Publication Parser Team** in its author field. For the software
@@ -32,11 +29,12 @@ The [standard CLI](api/README.md#publication-parser-interfaces) uses the
 [entity extractor](../src/extractors/entity_extractor.py) to find capitalized
 candidate phrases within a paragraph, including names joined by “of” or
 “of the”. It preserves uppercase abbreviations and groups casing variants
-under one vault note. Selecting a spaCy model from the CLI remains open
-under [WFZ-002](backlog.md#open). The
-[filename rule](formats.md#input-markdown) assigns one underscore-delimited
-segment to the title. Use a first-line H1 for a multiword display title while
-[WFZ-005](backlog.md#open) remains open.
+under one vault note. The default CLI path stays offline rule-based; pass
+`--use-nlp-model` to attempt loading the configured spaCy model
+(`NLP_SETTINGS["spacy_model"]`), with an explicit fallback notice when the
+model is unavailable. The filename convention uses one underscore-delimited
+slug segment for the title (hyphenate multiword title slugs); use a first-line
+H1 for the display title.
 
 Use `--skip_topics` to run the [one-file garden example](examples/garden/README.md)
 offline after installation. With topic fitting enabled, the
@@ -70,6 +68,7 @@ See the [CLI implementation](../src/main.py) for options and return codes.
 | `--obsidian_dir` | Destination for generated notes and graph data; defaults to `obsidian` relative to the current directory. |
 | `--skip_topics` | Skips optional topic fitting and still produces entity notes. |
 | `--verbose` | Enables debug logging. |
+| `--use-nlp-model` | Attempts to load the configured spaCy model; when unavailable logs a clear fallback notice and keeps rule-based extraction. Offline default remains unchanged when omitted. |
 
 The command returns status 1 if it finds no parseable publications or reports
 a generation failure. It also returns status 1 before writing when two inputs
@@ -78,7 +77,7 @@ prepares the destination before parsing, so an empty input can leave a newly
 created empty directory. Existing files with matching output names can be
 overwritten. Stale files can remain in a reused destination.
 
-Run the Markdown parser checks with `python -m unittest src.tests.test_markdown_parser -v`. Run the full unit suite with `python -m unittest discover -s src/tests`.
+Run the Markdown parser checks with `uv run --no-sync python -m unittest src.tests.test_markdown_parser -v`. Run the full unit suite with `uv run --no-sync python -m unittest discover -s src/tests`.
 
 The [entity extractor checks](../src/tests/test_entity_extractor.py) cover
 candidate phrase boundaries, acronym spelling, and occurrences across
