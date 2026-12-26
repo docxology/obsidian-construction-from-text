@@ -6,3 +6,7 @@ Convert structured publication Markdown into local publication notes, candidate 
 - [Setup and synthetic vault walkthrough](docs/usage.md)
 - [Methods manuscript and rendering](docs/manuscript/README.md)
 - [License](LICENSE) and [citation](CITATION.cff)
+
+## Repository standard
+
+- Tests: run the repository test suite (`python -m pytest -q`).
