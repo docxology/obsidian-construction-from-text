@@ -7,3 +7,6 @@ dist/
 venv/
 
 /output/
+
+# Generated vault output (reproduce with process_publications.py into a fresh dir)
+/obsidian/

@@ -8,4 +8,4 @@
 - [Render and validation](rendering.md) records the pinned Template commands.
 - [Backlog](backlog.md) retains known behavior gaps. The [archive index](archive/README.md) points to the prior layout audit.
 
-The [programmatic example](../examples/programmatic_usage.py) shows direct use of the parser components. `texts/` contains inputs, and `obsidian/` retains a generated vault. Use a fresh destination for walkthroughs so the tracked output stays intact.
+The [programmatic example](../examples/programmatic_usage.py) shows direct use of the parser components. `texts/` contains retained input texts; the generated vault output is reproducible by the walkthrough and is not tracked in Git. Write to a fresh destination (the default `obsidian/` directory is git-ignored).
