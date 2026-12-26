@@ -9,4 +9,4 @@ Convert structured publication Markdown into local publication notes, candidate 
 
 ## Repository standard
 
-- Tests: run the repository test suite (`python -m pytest -q`).
+- Tests: see [docs/verification.md](docs/verification.md).

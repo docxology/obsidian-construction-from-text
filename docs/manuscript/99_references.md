@@ -1,4 +1,4 @@
-# References
+# References {#sec:references}
 
-The bibliography is maintained in `references.bib` (repository citation,
-docxology/template, and software citation principles).
+::: {#refs}
+:::
