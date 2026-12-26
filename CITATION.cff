@@ -8,3 +8,5 @@ authors:
     orcid: "https://orcid.org/0000-0001-6232-9096"
 repository-code: "https://github.com/docxology/obsidian-construction-from-text"
 abstract: "Python pipeline that turns structured publication Markdown into publication notes, candidate entity notes, optional topic notes, and a NetworkX graph export for local browsing."
+version: "0.1.0"
+license: Apache-2.0

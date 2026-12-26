@@ -1,0 +1,17 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "obsidian-construction-from-text",
+  "description": "Convert structured publication Markdown into local publication notes, candidate entity pages, optional topic pages, and a JSON graph. The generated vault is reproducible from texts/ with the walkthrough and is git-ignored rather than tracked as generated output.",
+  "version": "0.1.0",
+  "license": "https://spdx.org/licenses/Apache-2.0",
+  "codeRepository": "https://github.com/docxology/obsidian-construction-from-text",
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Daniel Ari",
+      "familyName": "Friedman"
+    }
+  ],
+  "dateCreated": "2026-12-26"
+}
