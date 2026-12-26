@@ -9,7 +9,11 @@ underscore-delimited stem segments, the last is stored as the year, the
 preceding one as the title, and the earlier segments as author text.
 [`MarkdownParser.parse_file`](../src/parsers/markdown_parser.py) reads a
 first-line H1 as the display title and captures an optional
-`__Paper Type:__` value. Use the H1 for a multiword display title.
+`__Paper Type:__` value. **Multiword-title convention:** the single
+underscore-delimited title segment is a compact slug using hyphens between
+words (for example `de_nicola_graphene-based-materials_2020.md`); the complete
+multiword display title comes from the first-line H1. This keeps author, title,
+and year segments unambiguous without adding new delimiters.
 
 The [default configuration](../src/config.py) recognizes ATX levels 2–4.
 [Section scanning](../src/utils/text_utils.py) allows up to three leading

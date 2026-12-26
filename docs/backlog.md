@@ -2,12 +2,16 @@
 
 ## Open
 
-- [ ] **WFZ-002 — Expose the configured NLP model.** The standard CLI uses
+None.
+
+## Resolved 2026-12-26
+
+- [x] **WFZ-002 — Expose the configured NLP model.** The standard CLI uses
   offline capitalization rules. Add an explicit option to use the spaCy
   model in [NLP settings](../src/config.py) while preserving offline use.
   Check that selecting the option attempts to load the configured model
   and reports the rule-based fallback if the model is unavailable.
-- [ ] **WFZ-005 — Define a filename convention for multiword titles.**
+- [x] **WFZ-005 — Define a filename convention for multiword titles.**
   The [current format](formats.md) assigns one underscore-delimited
   segment to the title and provides a first-line heading for the display
   title. Define a compatible convention that distinguishes multiword

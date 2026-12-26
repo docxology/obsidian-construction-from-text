@@ -1,6 +1,46 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "obsidian-construction-from-text"
 version = "0.1.0"
-description = "Convert structured publication Markdown into local publication notes, candidate entity pages, optional topic pages, and a JSON graph. The generated vault is reproducible from texts/ with the walkthrough and is git-ignored rather than tracked as generated output."
+description = "Convert structured publication Markdown into local publication notes, candidate entity pages, optional topic pages, and a JSON graph."
+readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Publication Parser Team"},
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+]
+dependencies = [
+    "spacy==3.5.3; python_version < '3.14'",
+    "numpy<2; python_version < '3.14'",
+    "scikit-learn==1.5.0; python_version < '3.14'",
+    "spacy==3.8.18; python_version >= '3.14'",
+    "numpy==2.5.5; python_version >= '3.14'",
+    "scikit-learn==1.9.1; python_version >= '3.14'",
+    "networkx==3.1",
+    "nltk==3.10.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.0.3",
+    "black==26.10.1",
+    "isort==5.12.0",
+    "flake8==6.0.0",
+]
+
+[project.scripts]
+publication-parser = "src.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

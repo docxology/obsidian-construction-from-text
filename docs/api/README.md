@@ -1,11 +1,11 @@
 # Publication Parser interfaces
 
-[Package metadata](../../setup.py) installs `publication-parser` at
+[Package metadata](../../pyproject.toml) (distribution `obsidian-construction-from-text`, import package `src`) installs `publication-parser` at
 [`src.cli:main`](../../src/cli.py). The import root is `src`, and
 [`src.__version__`](../../src/__init__.py) supplies the distribution version.
 The metadata declares Python `>=3.11` and includes a Python 3.11 classifier.
 The [checkout pin](../../.python-version) is 3.15.2.
-[Requirements](../../requirements.txt) select different spaCy, NumPy, and
+Project dependencies in [pyproject.toml](../../pyproject.toml) and [uv.lock](../../uv.lock) select different spaCy, NumPy, and
 scikit-learn requirements below Python 3.14 and from Python 3.14 onward. See
 the [offline walkthrough](../usage.md) for the documented runtimes and CLI
 options. The CLI returns 0 when the pipeline returns true, or 1 when it returns

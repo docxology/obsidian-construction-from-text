@@ -27,7 +27,13 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-def process_publications(texts_dir: str, obsidian_dir: str, skip_topics: bool = False, verbose: bool = False) -> bool:
+def process_publications(
+    texts_dir: str,
+    obsidian_dir: str,
+    skip_topics: bool = False,
+    verbose: bool = False,
+    use_nlp_model: bool = False,
+) -> bool:
     """
     Process publications and generate an Obsidian knowledge base.
     
@@ -36,6 +42,7 @@ def process_publications(texts_dir: str, obsidian_dir: str, skip_topics: bool = 
         obsidian_dir: Directory to output the Obsidian knowledge base
         skip_topics: Whether to skip topic extraction
         verbose: Whether to enable verbose logging
+        use_nlp_model: Whether to attempt loading the configured spaCy model
         
     Returns:
         True if the knowledge base was generated successfully, False otherwise
@@ -64,7 +71,15 @@ def process_publications(texts_dir: str, obsidian_dir: str, skip_topics: bool = 
         
         # Step 2: Extract entities
         logger.info("Step 2: Extracting entities")
-        entity_extractor = EntityExtractor(EXTRACTION_SETTINGS)
+        extraction_settings = dict(EXTRACTION_SETTINGS)
+        if use_nlp_model:
+            extraction_settings["spacy_model"] = NLP_SETTINGS["spacy_model"]
+        entity_extractor = EntityExtractor(extraction_settings)
+        if use_nlp_model and entity_extractor.nlp is None:
+            logger.warning(
+                "NLP model %r is unavailable; falling back to rule-based entity extraction",
+                NLP_SETTINGS["spacy_model"],
+            )
         entity_extraction_results = entity_extractor.extract_entities_from_publications(parsed_publications)
         
         if not entity_extraction_results.get('all_entities'):
@@ -125,6 +140,11 @@ def main() -> int:
     parser.add_argument("--obsidian_dir", default="obsidian", help="Directory to output the Obsidian knowledge base")
     parser.add_argument("--skip_topics", action="store_true", help="Skip topic extraction for faster processing")
     parser.add_argument("--verbose", action="store_true", help="Enable verbose logging")
+    parser.add_argument(
+        "--use-nlp-model",
+        action="store_true",
+        help="Attempt to load the configured spaCy model; fall back to rule-based extraction when unavailable",
+    )
     
     args = parser.parse_args()
     
@@ -132,7 +152,8 @@ def main() -> int:
         texts_dir=args.texts_dir,
         obsidian_dir=args.obsidian_dir,
         skip_topics=args.skip_topics,
-        verbose=args.verbose
+        verbose=args.verbose,
+        use_nlp_model=args.use_nlp_model,
     )
     
     return 0 if success else 1
