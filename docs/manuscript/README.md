@@ -1,11 +1,11 @@
-# Manuscript — obsidian-construction-from-text
+# Constructing a local publication vault from Markdown
 
-Sources for the `obsidian-construction-from-text` manuscript:
+Read the [abstract](00_abstract.md), [parser method](01_method.md),
+[worked garden example](02_example.md), [limits](03_limits.md), and
+[references section](99_references.md) in order. The worked example's
+counts come from the [offline walkthrough](../usage.md).
 
-- `config.yaml` — metadata and ordered `files`
-- `references.bib` — bibliography
-- sections listed in `config.yaml`
-- `figures/` — figure assets or registry
-
-Validate and render offline; rendered output belongs under `output/` and is
-never hand-edited.
+The [configuration](config.yaml), [preamble](preamble.md), and
+[bibliography](references.bib) live beside the numbered sources. Follow
+the [pinned render instructions](../rendering.md) to build and validate
+the PDF and HTML.

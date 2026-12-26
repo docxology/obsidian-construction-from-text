@@ -1,16 +1,11 @@
-# Documentation — obsidian-construction-from-text
+# Publication Parser documentation
 
-Convert structured publication Markdown into local publication notes, candidate entity pages, optional topic pages, and a JSON graph. The generated vault is reproducible from texts/ with the walkthrough and is git-ignored rather than tracked as generated output.
+- [Setup and offline walkthrough](usage.md) explains the installed command, options, and output checks.
+- [Python and command interfaces](api/README.md) maps the parser, extractors, and vault generator.
+- [Markdown and vault format](formats.md) describes supported structure, extracted relationships, and configuration.
+- [Garden fixture and verifier](examples/README.md) identifies the synthetic input and explains how its output is checked.
+- [Methods manuscript](manuscript/README.md) explains the pipeline with a synthetic example.
+- [Render and validation](rendering.md) records the pinned Template commands.
+- [Backlog](backlog.md) retains known behavior gaps. The [archive index](archive/README.md) points to the prior layout audit.
 
-## Map
-
-- [repository-standard.md](repository-standard.md) — the docxology public-repository standard this repository follows.
-- [documentation-index.md](documentation-index.md) — full documentation index.
-- [verification.md](verification.md) — reproducible verification commands.
-- [guides/getting-started.md](guides/getting-started.md) — setup and checks.
-- [guides/testing.md](guides/testing.md) — test layout and CI.
-- [guides/manuscript-rendering.md](guides/manuscript-rendering.md) — manuscript validation and rendering.
-- [guides/versioning-and-releases.md](guides/versioning-and-releases.md) — versioning and release checklist.
-- [manuscript/README.md](manuscript/README.md) — paper sources (`docs/manuscript/`).
-- [api/README.md](api/README.md) — API reference (`docs/api/`).
-- [releases/v0.1.0.md](releases/v0.1.0.md) — release notes.
+The [programmatic example](../examples/programmatic_usage.py) shows direct use of the parser components. `texts/` contains retained input texts; the generated vault output is reproducible by the walkthrough and is not tracked in Git. Write to a fresh destination (the default `obsidian/` directory is git-ignored).
