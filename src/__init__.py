@@ -6,4 +6,4 @@ and creates an Obsidian knowledge base with the parsed information linked
 to the original text.
 """
 
-__version__ = "0.1.0" 
+__version__ = "2026.12.29"

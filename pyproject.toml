@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "obsidian-construction-from-text"
-version = "0.1.0"
+version = "2026.12.29"
 description = "Convert structured publication Markdown into local publication notes, candidate entity pages, optional topic pages, and a JSON graph."
 readme = "README.md"
 requires-python = ">=3.11"
