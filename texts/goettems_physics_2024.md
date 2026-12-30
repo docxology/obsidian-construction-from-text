@@ -469,8 +469,7 @@ __Paper Type:__ Theoretical/Computational
 *   **Vector Type:** Visualization
 
 ### **14.1. CT-GIN Knowledge Graph:**
-* **Content:**
-![CT-GIN Knowledge Graph Schematic](image.png)
+* **Content:** The schematic is unavailable in this copy. Section M15 lists the relationships between vectors.
 
 ## M15: Relationship Vectors
 *   **Vector ID:** M15
