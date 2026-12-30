@@ -13,11 +13,15 @@ false. Argument parsing errors use argparse's exit behavior.
 
 ## Pipeline and parser
 
-- [`src.main.process_publications(texts_dir, obsidian_dir, skip_topics=False, verbose=False)`](../../src/main.py)
-  takes input and destination directory paths. It returns `False` for no
-  parsed publications, a false writer result, or an exception caught by the
-  pipeline. A caught topic-fitting exception is logged and the pipeline
-  continues without topics.
+- [`src.main.process_publications(texts_dir, obsidian_dir, skip_topics=False, verbose=False, use_nlp_model=False)`](../../src/main.py)
+  takes input and destination directory paths. Entity extraction uses rules by
+  default. Set `use_nlp_model=True` (CLI `--use-nlp-model`) to try loading the
+  spaCy model named by [`NLP_SETTINGS["spacy_model"]`](../../src/config.py).
+  If the model is unavailable, the pipeline logs a warning and continues with
+  rule-based entity extraction. The pipeline returns `False` if it parses no
+  publications, the writer returns `False`, or the pipeline catches an exception.
+  If topic fitting raises an exception, the pipeline logs it and continues
+  without topics.
 - [`src.parsers.MarkdownParser(config)`](../../src/parsers/markdown_parser.py)
   accepts a configuration dict, normally
   [`PARSER_SETTINGS`](../../src/config.py). `parse_file(filepath)` returns

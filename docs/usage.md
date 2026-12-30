@@ -42,8 +42,8 @@ offline after installation. With topic fitting enabled, the
 missing NLTK resources. The topic model uses a collection of publications.
 
 The commands copy the garden fixture into `$vault_run/input` and direct all
-vault output to `$vault_run/vault`. Both are fresh scratch paths, separate from
-the repository's retained vault.
+vault output to `$vault_run/vault`. Both paths are fresh. The command leaves
+the default `obsidian/` directory untouched.
 
 ```sh
 vault_run="$(mktemp -d)"
