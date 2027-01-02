@@ -128,6 +128,35 @@ __Paper Type:__ Research
                 self.assertEqual(result['sections'], expected_sections)
                 self.assertEqual(result['vectors'], expected_vectors)
 
+    def test_fenced_heading_lines_stay_in_the_enclosing_section(self):
+        source = Path(self.test_file_path)
+        for marker in ("`", "~"):
+            with self.subTest(marker=marker):
+                short = marker * 3
+                fence = marker * 4
+                body = (
+                    "An example follows.\n\n"
+                    f"   {fence}text\n"
+                    f"{short}\n"
+                    "## Not a heading\n"
+                    f"{fence} still part of the example\n"
+                    "### Also code\n"
+                    f"   {fence}\n\n"
+                    "Still in the introduction."
+                )
+                source.write_text(
+                    f"## Introduction\n\n{body}\n\n## Findings\n\nEvidence.",
+                    encoding="utf-8",
+                )
+
+                self.assertEqual(
+                    self.parser.parse_file(self.test_file_path)["sections"],
+                    [
+                        {"level": 2, "title": "Introduction", "content": body},
+                        {"level": 2, "title": "Findings", "content": "Evidence."},
+                    ],
+                )
+
     def test_configured_heading_level_ignores_inline_markers(self):
         parser = MarkdownParser({**PARSER_SETTINGS, 'section_markers': ['####']})
         source = Path(self.test_file_path)
