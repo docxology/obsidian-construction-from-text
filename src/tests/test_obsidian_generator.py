@@ -146,6 +146,64 @@ class TestObsidianGenerator(unittest.TestCase):
             edges,
         )
 
+    def test_links_follow_nested_vault_folders(self):
+        """All links address the files written under configured folders."""
+        generator = ObsidianGenerator({
+            **OBSIDIAN_SETTINGS,
+            "obsidian_dir": self.obsidian_dir,
+            "entities_folder": "library",
+            "topics_folder": "science/Papers",
+            "publications_folder": "library/science/Papers",
+        })
+        publication = self._publication("sample.md")
+        metadata = publication["metadata"]
+        extraction = {
+            "parsed_publications": [publication],
+            "entity_extraction": {
+                "all_entities": {
+                    "Example Person": {"publications": [{"metadata": metadata}]},
+                },
+                "publication_entities": [{
+                    "metadata": metadata,
+                    "entities": {"Example Person": {}},
+                }],
+            },
+            "topic_extraction": {
+                "topics": [{"id": 1, "name": "Sample"}],
+                "document_topics": [{
+                    "metadata": metadata,
+                    "topics": [{
+                        "topic_id": 1, "topic_name": "Sample", "weight": 0.75,
+                    }],
+                }],
+            },
+        }
+
+        self.assertTrue(generator.generate_knowledge_base(extraction))
+
+        expected = {
+            "index.md": [
+                "[[library/example-person|Example Person]]",
+                "[[science/Papers/sample|Sample]]",
+                "[[library/science/Papers/sample|Title for sample.md]]",
+            ],
+            "library/example-person.md": [
+                "[[./science/Papers/sample|Title for sample.md]]",
+            ],
+            "science/Papers/sample.md": [
+                "[[../../library/science/Papers/sample|Title for sample.md]]",
+            ],
+            "library/science/Papers/sample.md": [
+                "[[../../example-person|Example Person]]",
+                "[[../../../science/Papers/sample|Sample]]",
+            ],
+        }
+        for filename, links in expected.items():
+            with self.subTest(filename=filename):
+                content = Path(self.obsidian_dir, filename).read_text(encoding="utf-8")
+                for link in links:
+                    self.assertIn(link, content)
+
     def _publication(self, filepath):
         return {
             "metadata": {
