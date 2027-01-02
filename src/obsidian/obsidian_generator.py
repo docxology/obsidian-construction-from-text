@@ -5,6 +5,7 @@ import logging
 import json
 from typing import Dict, List, Any, Set, Optional
 from collections import defaultdict
+from pathlib import Path
 
 import networkx as nx
 
@@ -12,6 +13,13 @@ from ..utils.file_utils import ensure_directory, save_markdown_file
 from ..utils.text_utils import generate_slug, create_obsidian_link
 
 logger = logging.getLogger(__name__)
+
+def _note_link(text: str, target_folder: str, slug: str, source_file: str) -> str:
+    """Build a wiki link relative to the note that contains it."""
+    target = os.path.join(target_folder, slug)
+    relative_path = os.path.relpath(target, os.path.dirname(source_file) or ".")
+    return create_obsidian_link(text, Path(relative_path).as_posix())
+
 
 class ObsidianGenerator:
     """
@@ -168,7 +176,7 @@ class ObsidianGenerator:
                 self.graph.add_edge(f"entity:{entity_slug}", f"publication:{pub_slug}", type="referenced_in")
                 
                 # Add publication reference to the content
-                content += f"- {create_obsidian_link(pub_title, f'../Publications/{pub_slug}')}\n"
+                content += f"- {_note_link(pub_title, self.publications_folder, pub_slug, filename)}\n"
                 
                 # Add specific occurrences if available
                 occurrences = pub_info.get('occurrences', {})
@@ -248,7 +256,7 @@ class ObsidianGenerator:
                                           type="contained_in", weight=weight)
                         
                         # Add publication reference to the content with weight
-                        content += f"- {create_obsidian_link(pub_title, f'../Publications/{pub_slug}')} (Relevance: {weight:.2f})\n"
+                        content += f"- {_note_link(pub_title, self.publications_folder, pub_slug, filename)} (Relevance: {weight:.2f})\n"
             
             # Save the file
             if not save_markdown_file(content, filename):
@@ -313,7 +321,7 @@ class ObsidianGenerator:
                     self.graph.add_edge(f"publication:{pub_slug}", f"entity:{entity_slug}", type="contains")
                     
                     # Add entity to the content
-                    content += f"- {create_obsidian_link(entity, f'../Entities/{entity_slug}')}\n"
+                    content += f"- {_note_link(entity, self.entities_folder, entity_slug, filename)}\n"
             
             # Add topics
             doc_topic_info = topics_by_basename.get(metadata.get('basename'))
@@ -331,7 +339,7 @@ class ObsidianGenerator:
                                       type="related_to", weight=weight)
                     
                     # Add topic to the content
-                    content += f"- {create_obsidian_link(topic_name, f'../Topics/{topic_slug}')} (Relevance: {weight:.2f})\n"
+                    content += f"- {_note_link(topic_name, self.topics_folder, topic_slug, filename)} (Relevance: {weight:.2f})\n"
             
             # Add content summary
             content += f"\n## Content Summary\n\n"
@@ -394,7 +402,7 @@ class ObsidianGenerator:
             occurrences = info.get('total_occurrences', 0)
             num_publications = len(info.get('publications', []))
             
-            content += f"- {create_obsidian_link(entity, f'Entities/{entity_slug}')} " \
+            content += f"- {_note_link(entity, self.entities_folder, entity_slug, filename)} " \
                      f"({occurrences} occurrences in {num_publications} publications)\n"
         
         # Add top topics
@@ -406,7 +414,7 @@ class ObsidianGenerator:
             topic_slug = generate_slug(topic_name)
             description = topic.get('description', '')
             
-            content += f"- {create_obsidian_link(topic_name, f'Topics/{topic_slug}')} - {description}\n"
+            content += f"- {_note_link(topic_name, self.topics_folder, topic_slug, filename)} - {description}\n"
         
         # Add recent publications
         content += f"\n## Recent Publications\n\n"
@@ -423,7 +431,7 @@ class ObsidianGenerator:
             year = metadata.get('year', 'Unknown')
             author = metadata.get('author', 'Unknown')
             
-            content += f"- {create_obsidian_link(title, f'Publications/{pub_slug}')} " \
+            content += f"- {_note_link(title, self.publications_folder, pub_slug, filename)} " \
                      f"({author}, {year})\n"
         
         # Save the file
