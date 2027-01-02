@@ -135,6 +135,7 @@ __Paper Type:__ Research
                 short = marker * 3
                 fence = marker * 4
                 body = (
+                    "An example follows.\n\n"
                     f"   {fence}text\n"
                     f"{short}\n"
                     "## Not a heading\n"
