@@ -151,8 +151,8 @@ class TestObsidianGenerator(unittest.TestCase):
         generator = ObsidianGenerator({
             **OBSIDIAN_SETTINGS,
             "obsidian_dir": self.obsidian_dir,
-            "entities_folder": "references/People",
-            "topics_folder": "Subjects",
+            "entities_folder": "library",
+            "topics_folder": "science/Papers",
             "publications_folder": "library/science/Papers",
         })
         publication = self._publication("sample.md")
@@ -169,11 +169,11 @@ class TestObsidianGenerator(unittest.TestCase):
                 }],
             },
             "topic_extraction": {
-                "topics": [{"id": 1, "name": "Example Topic"}],
+                "topics": [{"id": 1, "name": "Sample"}],
                 "document_topics": [{
                     "metadata": metadata,
                     "topics": [{
-                        "topic_id": 1, "topic_name": "Example Topic", "weight": 0.75,
+                        "topic_id": 1, "topic_name": "Sample", "weight": 0.75,
                     }],
                 }],
             },
@@ -183,19 +183,19 @@ class TestObsidianGenerator(unittest.TestCase):
 
         expected = {
             "index.md": [
-                "[[references/People/example-person|Example Person]]",
-                "[[Subjects/example-topic|Example Topic]]",
+                "[[library/example-person|Example Person]]",
+                "[[science/Papers/sample|Sample]]",
                 "[[library/science/Papers/sample|Title for sample.md]]",
             ],
-            "references/People/example-person.md": [
+            "library/example-person.md": [
+                "[[./science/Papers/sample|Title for sample.md]]",
+            ],
+            "science/Papers/sample.md": [
                 "[[../../library/science/Papers/sample|Title for sample.md]]",
             ],
-            "Subjects/example-topic.md": [
-                "[[../library/science/Papers/sample|Title for sample.md]]",
-            ],
             "library/science/Papers/sample.md": [
-                "[[../../../references/People/example-person|Example Person]]",
-                "[[../../../Subjects/example-topic|Example Topic]]",
+                "[[../../example-person|Example Person]]",
+                "[[../../../science/Papers/sample|Sample]]",
             ],
         }
         for filename, links in expected.items():
