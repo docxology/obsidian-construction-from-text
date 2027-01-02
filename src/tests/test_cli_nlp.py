@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -81,6 +83,42 @@ class TestMultiwordTitleFilenameConvention(unittest.TestCase):
         self.assertEqual(metadata["year"], "2020")
         metadata_path = os.path.join("tmp", "single_title_2024.md")
         self.assertEqual(get_file_metadata(metadata_path)["title"], "title")
+
+
+class TestVaultWriteFailure(unittest.TestCase):
+    def test_cli_fails_when_publication_note_cannot_be_written(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        fixture = root / "docs/examples/garden/garden_inventory_2026.md"
+        with tempfile.TemporaryDirectory() as directory:
+            texts = Path(directory) / "texts"
+            texts.mkdir()
+            (texts / fixture.name).write_bytes(fixture.read_bytes())
+            vault = Path(directory) / "vault"
+            blocked_note = vault / "Publications" / "gardeninventory2026.md"
+            blocked_note.mkdir(parents=True)
+
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "src.cli",
+                    "--texts_dir",
+                    str(texts),
+                    "--obsidian_dir",
+                    str(vault),
+                    "--skip_topics",
+                ],
+                cwd=root,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                check=False,
+            )
+
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"Failed to save file {blocked_note}", result.stdout)
+            self.assertFalse((vault / "index.md").exists())
+            self.assertFalse((vault / "graph_data.json").exists())
 
 
 if __name__ == "__main__":

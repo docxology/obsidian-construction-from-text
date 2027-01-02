@@ -71,18 +71,15 @@ class ObsidianGenerator:
         if not self._setup_directory_structure():
             logger.error("Failed to set up directory structure")
             return False
-        # Generate entity pages
-        self._generate_entity_pages(all_entities)
-        
-        # Generate topic pages
-        self._generate_topic_pages(topics, document_topics)
-        
-        # Generate publication pages
-        self._generate_publication_pages(publications, publication_entities, document_topics)
-        
-        # Generate index page
-        self._generate_index_page(all_entities, topics, publications)
-        
+        if not self._generate_entity_pages(all_entities):
+            return False
+        if not self._generate_topic_pages(topics, document_topics):
+            return False
+        if not self._generate_publication_pages(publications, publication_entities, document_topics):
+            return False
+        if not self._generate_index_page(all_entities, topics, publications):
+            return False
+
         # Generate graph visualization data
         self._export_graph_data()
         
@@ -129,19 +126,15 @@ class ObsidianGenerator:
         Returns:
             True if directories were created successfully, False otherwise
         """
-        try:
-            # Create main directories
-            ensure_directory(self.obsidian_dir)
-            ensure_directory(self.entities_folder)
-            ensure_directory(self.topics_folder)
-            ensure_directory(self.publications_folder)
-            
-            return True
-        except Exception as e:
-            logger.error(f"Failed to set up directory structure: {e}")
-            return False
-    
-    def _generate_entity_pages(self, all_entities: Dict[str, Any]) -> None:
+        directories = (
+            self.obsidian_dir,
+            self.entities_folder,
+            self.topics_folder,
+            self.publications_folder,
+        )
+        return all(ensure_directory(directory) for directory in directories)
+
+    def _generate_entity_pages(self, all_entities: Dict[str, Any]) -> bool:
         """
         Generate Obsidian pages for entities.
         
@@ -199,9 +192,11 @@ class ObsidianGenerator:
                         content += f"  - *...and {omitted} more occurrences*\n"
             
             # Save the file
-            save_markdown_file(content, filename)
+            if not save_markdown_file(content, filename):
+                return False
+        return True
     
-    def _generate_topic_pages(self, topics: List[Dict[str, Any]], document_topics: List[Dict[str, Any]]) -> None:
+    def _generate_topic_pages(self, topics: List[Dict[str, Any]], document_topics: List[Dict[str, Any]]) -> bool:
         """
         Generate Obsidian pages for topics.
         
@@ -256,11 +251,13 @@ class ObsidianGenerator:
                         content += f"- {create_obsidian_link(pub_title, f'../Publications/{pub_slug}')} (Relevance: {weight:.2f})\n"
             
             # Save the file
-            save_markdown_file(content, filename)
+            if not save_markdown_file(content, filename):
+                return False
+        return True
     
     def _generate_publication_pages(self, publications: List[Dict[str, Any]], 
                                   publication_entities: List[Dict[str, Any]],
-                                  document_topics: List[Dict[str, Any]]) -> None:
+                                  document_topics: List[Dict[str, Any]]) -> bool:
         """
         Generate Obsidian pages for publications.
         
@@ -356,11 +353,13 @@ class ObsidianGenerator:
                 content += f"- **{vector_id}** (Type: {vector_type})\n"
             
             # Save the file
-            save_markdown_file(content, filename)
+            if not save_markdown_file(content, filename):
+                return False
+        return True
     
     def _generate_index_page(self, all_entities: Dict[str, Any], 
                            topics: List[Dict[str, Any]], 
-                           publications: List[Dict[str, Any]]) -> None:
+                           publications: List[Dict[str, Any]]) -> bool:
         """
         Generate the main index page for the Obsidian vault.
         
@@ -428,7 +427,7 @@ class ObsidianGenerator:
                      f"({author}, {year})\n"
         
         # Save the file
-        save_markdown_file(content, filename)
+        return save_markdown_file(content, filename)
     
     def _export_graph_data(self) -> None:
         """
