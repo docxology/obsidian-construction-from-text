@@ -7,6 +7,8 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})([^\r\n]*)")
+
 def clean_text(text: str) -> str:
     """
     Clean text by removing extra whitespace and normalizing.
@@ -37,8 +39,21 @@ def extract_section_content(text: str, section_markers: List[str]) -> List[Dict[
         return []
 
     marker_pattern = '|'.join([re.escape(marker) for marker in section_markers])
-    pattern = rf'^ {{0,3}}({marker_pattern})[ \t]+([^\r\n]+)'
-    headings = list(re.finditer(pattern, text, re.MULTILINE))
+    pattern = re.compile(rf'^ {{0,3}}({marker_pattern})[ \t]+([^\r\n]+)', re.MULTILINE)
+    headings = []
+    fence = ""
+    for line in re.finditer(r"^[^\n]*", text, re.MULTILINE):
+        fence_match = _FENCE.fullmatch(line.group().rstrip("\r"))
+        if fence_match:
+            marker, info = fence_match.groups()
+            if fence:
+                if marker.startswith(fence) and not info.strip(" \t"):
+                    fence = ""
+            elif marker[0] != "`" or "`" not in info:
+                fence = marker
+            continue
+        if not fence and (heading := pattern.match(text, line.start())):
+            headings.append(heading)
     sections = []
     for index, heading in enumerate(headings):
         # Slice from the original match so title formatting never enters the body.
