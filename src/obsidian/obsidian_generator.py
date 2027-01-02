@@ -49,7 +49,9 @@ class ObsidianGenerator:
         source_folder = os.path.dirname(source_file) or "."
         target = os.path.join(target_folder, slug)
         relative_path = Path(os.path.relpath(target, source_folder)).as_posix()
-        if os.path.relpath(source_folder, self.obsidian_dir) != "." and not relative_path.startswith("../"):
+        source_at_root = os.path.relpath(source_folder, self.obsidian_dir) == "."
+        if not source_at_root and not relative_path.startswith("../"):
+            # Obsidian reads bare folder paths from the vault root.
             relative_path = f"./{relative_path}"
         return create_obsidian_link(text, relative_path)
 
